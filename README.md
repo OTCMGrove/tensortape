@@ -151,7 +151,7 @@ def reward(request, response, interaction) -> float:
 ```
 
 Point at them as `package.module:function` or `path/to/file.py:function`. Options: `--aggregate mean|sum|ema`
-(EMA uses the subnet-template update rule, `--alpha 0.1`), `--max-weight 0.3` (the subnet's max-weight limit),
+(EMA uses the subnet-template update rule, `--alpha 0.1`), `--max-weight 0.3` (the subnet's max-weight limit; clipping and u16 encoding are exactly the SDK's own `clip_to_max_weight` / `normalize`, checked by 200 parity tests),
 `-f text|md|json`, and `--max-shift 5`, which exits 1 if more than 5 % of emissions would move. Put that in CI next
 to your reward-function PRs.
 
@@ -212,7 +212,7 @@ See [docs/PITCH.md](docs/PITCH.md) for the go-to-market summary and roadmap.
 ## Development
 
 ```bash
-pip install -e '.[dev]' && pytest -q      # 40 tests; the e2e test uses real btauth/1 signing when bittensor is installed
+pip install -e '.[dev]' && pytest -q      # 41 tests; 240 cases with the SDK installed (adds 200 SDK-parity cases + real btauth/1 signing in the e2e test)
 ```
 
 A ready GitHub Actions workflow is in `docs/github-actions-ci.yml` (copy it to `.github/workflows/`). It runs the suite on Python 3.10/3.12/3.13 without the SDK, and once with `bittensor` 11 plus `demo.sh`.

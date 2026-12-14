@@ -16,9 +16,10 @@ def test_to_weights_normalises_and_cleans():
 
 def test_max_weight_cap_redistributes():
     w = to_weights({"a": 90, "b": 5, "c": 5}, max_weight=0.5)
-    assert math.isclose(w["a"], 0.5) and math.isclose(w["b"], 0.25) and math.isclose(sum(w.values()), 1)
-    # impossible cap -> uniform over positive entries
-    assert to_weights({"a": 9, "b": 1, "c": 0}, max_weight=0.3) == {"a": 0.5, "b": 0.5, "c": 0.0}
+    assert w["a"] == pytest.approx(0.5, abs=1e-5) and w["b"] == pytest.approx(0.25, abs=1e-5)
+    assert sum(w.values()) == pytest.approx(1) and w["a"] <= 0.5
+    # impossible cap -> uniform (same fallback as the SDK)
+    assert to_weights({"a": 9, "b": 1, "c": 0}, max_weight=0.3) == {"a": 1 / 3, "b": 1 / 3, "c": 1 / 3}
     with pytest.raises(ValueError):
         to_weights({"a": 1}, max_weight=0)
 

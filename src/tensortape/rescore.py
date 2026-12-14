@@ -16,6 +16,7 @@ import importlib
 import importlib.util
 import json
 import math
+from itertools import accumulate
 import os
 import sys
 from dataclasses import dataclass, field
@@ -25,6 +26,11 @@ from .cassette import Interaction, Tape
 
 RewardFn = Callable[[Any, Any, Interaction], float]
 U16_MAX = 65535
+
+try:  # use the SDK's own clip when available (bittensor >= 11)
+    from bittensor.intents.weights import clip_to_max_weight as _sdk_clip
+except Exception:  # pragma: no cover - depends on the environment
+    _sdk_clip = None
 
 
 def load_reward(spec: str) -> RewardFn:
@@ -57,8 +63,11 @@ def to_weights(scores: Mapping[str, float], max_weight: Optional[float] = None) 
     """Normalise scores to weights that sum to 1 (negatives and NaN become 0).
 
     With *max_weight* (the subnet's ``max_weight_limit`` as a fraction), no
-    miner gets more than that share; the excess is redistributed
-    proportionally, the same idea as the SDK's max-weight clip.
+    miner gets more than that share. This is exactly the SDK's
+    ``bittensor.intents.weights.clip_to_max_weight`` (verified in
+    tests/test_sdk_parity.py), including its uniform fallback when the cap is
+    impossible to satisfy. The SDK function is used when installed; otherwise
+    an identical pure-Python port.
     """
     clean = {k: (v if isinstance(v, (int, float)) and math.isfinite(v) and v > 0 else 0.0) for k, v in scores.items()}
     total = sum(clean.values())
@@ -69,29 +78,41 @@ def to_weights(scores: Mapping[str, float], max_weight: Optional[float] = None) 
         return w
     if max_weight <= 0:
         raise ValueError("max_weight must be in (0, 1]")
-    positive = [k for k, v in w.items() if v > 0]
-    if max_weight * len(positive) < 1:
-        # Impossible to satisfy the cap: the closest legal vector is uniform.
-        return {k: (1.0 / len(positive) if k in positive else 0.0) for k in w}
-    capped: set[str] = set()
-    for _ in range(len(w) + 1):
-        over = [k for k, v in w.items() if v > max_weight + 1e-12 and k not in capped]
-        if not over:
-            break
-        capped.update(over)
-        free = [k for k in positive if k not in capped]
-        rest = 1.0 - max_weight * len(capped)
-        free_total = sum(w[k] for k in free)
-        for k in capped:
-            w[k] = max_weight
-        for k in free:
-            w[k] = (w[k] / free_total) * rest if free_total > 0 else rest / max(1, len(free))
-    return w
+    if _sdk_clip is not None:
+        # Exact parity with what the SDK will put on chain.
+        keys = list(w)
+        return dict(zip(keys, (float(x) for x in _sdk_clip([w[k] for k in keys], max_weight))))
+    return _clip_fallback(w, max_weight)
+
+
+def _clip_fallback(w: dict[str, float], max_weight: float) -> dict[str, float]:
+    """Pure-Python port of the SDK's max-weight clip (bittensor v11
+    intents.weights.clip_to_max_weight, MIT) so results are identical even
+    when the SDK is not installed."""
+    keys = list(w)
+    weights = [w[k] for k in keys]
+    n = len(weights)
+    total = float(sum(weights))
+    if n * max_weight <= 1:
+        return {k: 1.0 / n for k in keys}
+    estimation = sorted(x / total for x in weights)
+    if estimation[-1] <= max_weight:
+        return {k: x / total for k, x in zip(keys, weights)}
+    epsilon = 1e-7
+    cumsum = list(accumulate(estimation))
+    n_values = sum(
+        1 for i, e in enumerate(estimation) if e / ((n - i - 1) * e + cumsum[i] + epsilon) < max_weight
+    )
+    cutoff = (max_weight * cumsum[n_values - 1] - epsilon) / (1 - max_weight * (n - n_values)) * total
+    clipped = [min(float(x), cutoff) for x in weights]
+    ct = sum(clipped)
+    return {k: x / ct for k, x in zip(keys, clipped)}
 
 
 def quantize_u16(weights: Mapping[str, float]) -> dict[str, int]:
     """Scale so the largest weight is 65535 and round - the u16 encoding
-    validators put on chain (legacy ``convert_weights_and_uids_for_emit``)."""
+    validators put on chain (same as SDK v11
+    ``intents.weights.normalize``, which also drops zero entries)."""
     top = max(weights.values(), default=0.0)
     if top <= 0:
         return {k: 0 for k in weights}
