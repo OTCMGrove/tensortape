@@ -83,7 +83,7 @@ slow                    12   0.1429   0.1131  -0.0297  5 -> 5
 Emission share that moves: 3.0%   rank correlation (Spearman): 0.905
 ```
 
-   Note what that shows: rewarding speed *helps the copycat proxy*. The audit flagged that miner, so you learn
+   (Exact numbers vary a little between runs because the latency is real.) Note what that shows: rewarding speed *helps the copycat proxy*. The audit flagged that miner, so you learn
    it before mainnet does.
 
 No time to run anything? A real recorded tape ships in `examples/demo/tapes/sample.jsonl`:
@@ -194,6 +194,10 @@ each later line is one interaction:
 
 Bodies are `json`, `text`, `b64` (binary) or `none`. The format is language-neutral, so a validator in any
 language can write tapes that `audit` and `rescore` understand.
+
+## Pitch / roadmap
+
+See [docs/PITCH.md](docs/PITCH.md) for the go-to-market summary and roadmap.
 
 ## Design notes and limits
 
