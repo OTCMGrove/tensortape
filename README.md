@@ -3,7 +3,6 @@
 **Record, replay, audit and rescore Bittensor validator → miner traffic.**
 A VCR for subnets, built for the SDK v11 world (`bt.http_auth` / btauth/1 over plain HTTP).
 
-[![ci](https://github.com/OTCMGrove/tensortape/actions/workflows/ci.yml/badge.svg)](https://github.com/OTCMGrove/tensortape/actions/workflows/ci.yml)
 License: MIT · Python ≥ 3.10 · core has **zero dependencies**
 
 > Hackathon disclosure: tensortape was written from scratch for the **2026 Bittensor Global Hackathon** (HackQuest),
@@ -212,7 +211,7 @@ language can write tapes that `audit` and `rescore` understand.
 pip install -e '.[dev]' && pytest -q      # 40 tests; the e2e test uses real btauth/1 signing when bittensor is installed
 ```
 
-CI runs the suite on Python 3.10/3.12/3.13 without the SDK, and once with `bittensor` 11 plus `demo.sh`.
+A ready GitHub Actions workflow is in `docs/github-actions-ci.yml` (copy it to `.github/workflows/`). It runs the suite on Python 3.10/3.12/3.13 without the SDK, and once with `bittensor` 11 plus `demo.sh`.
 
 ## License
 
