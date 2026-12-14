@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tensortape"
+version = "0.1.0"
+description = "Record, replay, audit and rescore Bittensor validator->miner traffic (SDK v11 / btauth/1)."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Perpetual Grove Software Engineering and Research (OTCMGrove)" }]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["bittensor", "subnet", "validator", "miner", "testing", "replay", "vcr", "incentive"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Framework :: Pytest",
+  "Topic :: Software Development :: Testing",
+]
+
+[project.optional-dependencies]
+httpx = ["httpx>=0.24"]
+bittensor = ["bittensor>=11"]
+dev = ["httpx>=0.24", "pytest>=7"]
+
+[project.scripts]
+tensortape = "tensortape.cli:main"
+
+[project.entry-points.pytest11]
+tensortape = "tensortape.pytest_plugin"
+
+[project.urls]
+Homepage = "https://github.com/OTCMGrove/tensortape"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
