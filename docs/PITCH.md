@@ -18,7 +18,7 @@ Reward changes are the riskiest thing a subnet ships. A bad one moves real TAO t
 - A pytest plugin, MIT license, zero-dependency core, no wallet, no TAO.
 
 ## Who uses it
-1. **Subnet owners and core devs** (~128+ subnets): regression-test validators, gate reward PRs in CI.
+1. **Subnet owners and core devs** (every active subnet): regression-test validators, gate reward PRs in CI.
 2. **Validators**: check a validator upgrade before it goes live, and audit miner behaviour.
 3. **Miners**: reproduce a validator's scoring locally from a shared tape.
 4. **Incubators and auditors** (e.g. Bitstarter): a standard artifact for reviewing a subnet's incentive behaviour before mainnet.
