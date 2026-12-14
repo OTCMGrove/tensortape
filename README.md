@@ -10,6 +10,10 @@ License: MIT · Python ≥ 3.10 · core has **zero dependencies**
 
 ---
 
+![tensortape demo: audit finds a copycat, rescore shows what a reward change does](docs/media/demo.gif)
+
+*Real terminal output, recorded from `./demo.sh`. Full silent demo video: see the hackathon submission.*
+
 ## Why
 
 Bittensor SDK v11 removed `Axon`, `Dendrite`, `Synapse` and `MockSubtensor`. Validators now talk to miners with
@@ -194,6 +198,17 @@ each later line is one interaction:
 
 Bodies are `json`, `text`, `b64` (binary) or `none`. The format is language-neutral, so a validator in any
 language can write tapes that `audit` and `rescore` understand.
+
+## How it compares
+
+| Existing tools | What they see | What they miss |
+|---|---|---|
+| Metagraph and emissions monitors | Chain state after weights are set | The validator↔miner HTTP exchanges that produced the scores |
+| Yuma Consensus simulators | Synthetic miners and validators | Real recorded miner behaviour (timeouts, copies, odd replies) |
+| Hand-written mock miners | Whatever the author imagined | Drift from what miners actually return |
+
+tensortape works one layer below them: on the actual requests and responses. Its `rescore` output can feed a
+Yuma simulator, and its tapes are plain JSON Lines, so other tools can read them.
 
 ## Pitch / roadmap
 
